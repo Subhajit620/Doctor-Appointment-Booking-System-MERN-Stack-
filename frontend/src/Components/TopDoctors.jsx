@@ -12,7 +12,7 @@ const {doctors}=useContext(AppContext)
             <p className='sm:w-1/3 text-center text-sm'>Lorem ipsum dolor sit amet consectetur adipisicing elit. Sit, repellat.</p>
             <div className='w-full grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 gap-y-6 pt-5 px-3 sm:px-0'>
 
-                {doctors.slice(0, 10).map((item, index) => (
+                {doctors  .filter((item) => item.available === true).slice(0, 10).map((item, index) => (
                     <div  onClick={() => {
                             navigate(`/appoinment/${item._id}`)
                             scrollTo(0, 0)

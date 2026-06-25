@@ -74,14 +74,14 @@ const AddDoctor = () => {
       });
 
       const { data } = await axios.post(
-        `${backendUrl}/api/admin/add-doctor`,
-        formData,
-        {
-          headers: {
-            atoken: aToken,
-          },
-        }
-      );
+  `${backendUrl}/api/admin/add-doctor`,
+  formData,
+  {
+    headers: {
+  atoken: aToken,
+},
+  }
+);
 
       if (data.success) {
         toast.success("Doctor Added Successfully");

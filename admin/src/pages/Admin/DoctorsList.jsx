@@ -11,13 +11,15 @@ function DoctorsList() {
   // GET ALL DOCTORS
   const fetchDoctors = async () => {
     try {
+      if (!aToken) return;
+
       setLoading(true);
 
       const res = await axios.get(
         `${backendUrl}/api/admin/all-doctors`,
         {
           headers: {
-            Authorization: `Bearer ${aToken}`,
+            atoken: aToken,
           },
         }
       );
@@ -25,10 +27,10 @@ function DoctorsList() {
       if (res.data.success) {
         setDoctors(res.data.doctors);
       } else {
-        toast.error("Failed to fetch doctors");
+        toast.error(res.data.message || "Failed to fetch doctors");
       }
     } catch (error) {
-      toast.error(error.message);
+      toast.error(error.response?.data?.message || error.message);
     } finally {
       setLoading(false);
     }
@@ -46,7 +48,7 @@ function DoctorsList() {
         {},
         {
           headers: {
-            Authorization: `Bearer ${aToken}`,
+            atoken: aToken,   // ✅ FIXED (was Authorization)
           },
         }
       );
@@ -94,120 +96,90 @@ function DoctorsList() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
 
           {doctors.map((doc) => (
-<div
-  key={doc._id}
-  className="
-    relative bg-white rounded-3xl
-    border border-gray-100
-    p-6
-    shadow-sm
-    hover:shadow-2xl
-    hover:-translate-y-2
-    transition-all duration-300
-    overflow-hidden
-    group
-  "
->
+            <div
+              key={doc._id}
+              className="relative bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 overflow-hidden group"
+            >
 
-  {/* decorative glow */}
-  <div className="absolute -top-10 -right-10 w-32 h-32 bg-blue-100 blur-3xl opacity-30 rounded-full"></div>
+              {/* glow */}
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-blue-100 blur-3xl opacity-30 rounded-full"></div>
 
-  {/* TOP */}
-  <div className="flex items-center gap-4 mb-6">
+              {/* TOP */}
+              <div className="flex items-center gap-4 mb-6">
 
-    {/* AVATAR */}
-    <div className="relative">
-      <img
-        src={doc.image}
-        alt={doc.name}
-        className="
-          w-16 h-16 rounded-full object-cover
-          border-2 border-white shadow-md
-          group-hover:scale-105
-          transition-transform duration-300
-        "
-      />
+                <div className="relative">
+                  <img
+                    src={doc.image}
+                    alt={doc.name}
+                    className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-md group-hover:scale-105 transition-transform duration-300"
+                  />
 
-      {/* online dot */}
-      <span className="absolute bottom-1 right-1 w-3 h-3">
-        <span className={`absolute inline-flex h-full w-full rounded-full ${
-          doc.available ? "bg-green-400" : "bg-red-400"
-        } opacity-75 animate-ping`}></span>
-        <span className={`relative inline-flex rounded-full h-3 w-3 ${
-          doc.available ? "bg-green-500" : "bg-red-500"
-        }`}></span>
-      </span>
-    </div>
+                  <span className="absolute bottom-1 right-1 w-3 h-3">
+                    <span className={`absolute inline-flex h-full w-full rounded-full ${
+                      doc.available ? "bg-green-400" : "bg-red-400"
+                    } opacity-75 animate-ping`}></span>
+                    <span className={`relative inline-flex rounded-full h-3 w-3 ${
+                      doc.available ? "bg-green-500" : "bg-red-500"
+                    }`}></span>
+                  </span>
+                </div>
 
-    {/* INFO */}
-    <div className="flex-1">
-      <h3 className="text-lg font-semibold text-gray-900 group-hover:text-blue-600 transition">
-        {doc.name}
-      </h3>
-      <p className="text-sm text-gray-500 truncate">
-        {doc.email}
-      </p>
-    </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-gray-900 group-hover:text-blue-600">
+                    {doc.name}
+                  </h3>
+                  <p className="text-sm text-gray-500">{doc.email}</p>
+                </div>
 
-    {/* STATUS */}
-    <div
-      className={`px-3 py-1 rounded-full text-xs font-medium border ${
-        doc.available
-          ? "bg-green-50 text-green-600 border-green-100"
-          : "bg-red-50 text-red-500 border-red-100"
-      }`}
-    >
-      {doc.available ? "Available" : "Unavailable"}
-    </div>
-  </div>
+                <div className={`px-3 py-1 rounded-full text-xs font-medium border ${
+                  doc.available
+                    ? "bg-green-50 text-green-600 border-green-100"
+                    : "bg-red-50 text-red-500 border-red-100"
+                }`}>
+                  {doc.available ? "Available" : "Unavailable"}
+                </div>
 
-  {/* DETAILS */}
-  <div className="space-y-3 text-sm">
+              </div>
 
-    <div className="flex justify-between items-center bg-gray-50 px-3 py-2 rounded-xl">
-      <span className="text-gray-500">Speciality</span>
-      <span className="px-2 py-1 text-xs rounded-lg bg-blue-100 text-blue-700">
-        {doc.speciality}
-      </span>
-    </div>
+              {/* DETAILS */}
+              <div className="space-y-3 text-sm">
 
-    <div className="flex justify-between items-center bg-gray-50 px-3 py-2 rounded-xl">
-      <span className="text-gray-500">Experience</span>
-      <span className="text-gray-800 font-medium">
-        {doc.experience}
-      </span>
-    </div>
+                <div className="flex justify-between bg-gray-50 px-3 py-2 rounded-xl">
+                  <span className="text-gray-500">Speciality</span>
+                  <span className="text-blue-700 bg-blue-100 px-2 py-1 rounded-lg">
+                    {doc.speciality}
+                  </span>
+                </div>
 
-  </div>
+                <div className="flex justify-between bg-gray-50 px-3 py-2 rounded-xl">
+                  <span className="text-gray-500">Experience</span>
+                  <span className="font-medium text-gray-800">
+                    {doc.experience}
+                  </span>
+                </div>
 
-  {/* FOOTER */}
-  <div className="mt-6 pt-4 border-t border-gray-100 flex justify-between items-center text-xs text-gray-500">
+              </div>
 
-    <span className="bg-gray-100 px-2 py-1 rounded-md">
-      ID: {doc._id.slice(-6)}
-    </span>
+              {/* FOOTER */}
+              <div className="mt-6 pt-4 border-t flex justify-between text-xs text-gray-500">
 
-    {/* CHECKBOX */}
-    <label className="flex items-center gap-2 cursor-pointer select-none">
+                <span className="bg-gray-100 px-2 py-1 rounded-md">
+                  ID: {doc._id.slice(-6)}
+                </span>
 
-      <input
-        type="checkbox"
-        checked={doc.available}
-        onChange={() => handleToggle(doc._id)}
-        className="w-4 h-4 accent-blue-600 cursor-pointer"
-      />
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={doc.available}
+                    onChange={() => handleToggle(doc._id)}
+                    className="w-4 h-4 accent-blue-600"
+                  />
+                  <span>Available</span>
+                </label>
 
-      <span className="text-sm text-gray-600">
-        Available
-      </span>
+              </div>
 
-    </label>
-
-  </div>
-
-</div>
-
-
+            </div>
           ))}
 
         </div>

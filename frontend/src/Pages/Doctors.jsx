@@ -32,7 +32,7 @@ const Doctors = () => {
 
   useEffect(() => {
     applyFilter()
-  }, [doctors, speciality])
+  }, [doctors, speciality,])
 
   return (
     <div className="py-6">
@@ -107,7 +107,9 @@ const Doctors = () => {
       {/* Doctors Grid */}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-6">
 
-        {filterDoc.map((item, index) => (
+       {filterDoc
+  .filter((item) => item.available === true)
+  .map((item, index) => (
 
           <div
             key={index}

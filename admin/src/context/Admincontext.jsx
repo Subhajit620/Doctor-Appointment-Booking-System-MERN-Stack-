@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 
@@ -6,93 +6,133 @@ import { toast } from "react-toastify";
 export const AdminContext = createContext();
 
 
+
 const AdminContextProvider = ({ children }) => {
-
-
-  const [aToken, setAToken] = useState("");
-
-  const [doctors, setDoctors] = useState([]);
 
 
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
 
 
-  // restore token
-  useEffect(() => {
-
-    const token = localStorage.getItem("aToken");
-
-    if(token){
-      setAToken(token);
-    }
-
-  },[]);
+  // Restore token after refresh
+  const [aToken, setAToken] = useState(
+    localStorage.getItem("aToken") || ""
+  );
 
 
 
-  // GET ALL DOCTORS
-  const getAllDoctors = async()=>{
+  const [doctors, setDoctors] = useState([]);
+
+
+
+
+  // Get all doctors
+
+  const getAllDoctors = async () => {
+
 
     try {
 
 
-      const {data} = await axios.get(
+      const { data } = await axios.get(
+
         backendUrl + "/api/admin/all-doctors",
+
         {
-          headers:{
-            Authorization:`Bearer ${aToken}`
+
+          headers: {
+
+            token: aToken
+
           }
+
         }
+
       );
 
 
-      if(data.success){
+
+      if (data.success) {
+
 
         setDoctors(data.doctors);
 
-      }else{
+
+      } else {
+
 
         toast.error(data.message);
+
 
       }
 
 
-    } catch(error){
 
-      toast.error(error.message);
+    } catch (error) {
+
+
+      console.log(error);
+
+
+      toast.error(
+        error.response?.data?.message ||
+        "Server Error"
+      );
+
 
     }
 
+
   };
+
+
 
 
 
   const value = {
 
-    aToken,
-    setAToken,
 
     backendUrl,
 
+
+    aToken,
+
+
+    setAToken,
+
+
     doctors,
+
+
+    setDoctors,
+
+
     getAllDoctors
+
 
   };
 
 
 
+
+
   return (
+
 
     <AdminContext.Provider value={value}>
 
+
       {children}
+
 
     </AdminContext.Provider>
 
+
   );
 
+
 };
+
 
 
 export default AdminContextProvider;

@@ -1,98 +1,159 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 
 const Profile = () => {
   const [isEdit, setIsEdit] = useState(false);
+  const [userData, setUserData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const [userData, setUserData] = useState({
-    name: "Subhajit Saha",
-    image:
-      "https://wallpapers.com/images/hd/professional-profile-pictures-1080-x-1080-460wjhrkbwdcp1ig.jpg",
-    email: "subhajit620.saha@gmail.com",
-    phone: "+91 8101421053",
-    address: {
-      line1: "Ranabanda, Chapra",
-      line2: "Asansol",
-    },
-    gender: "Male",
-    dob: "28-11-2003",
-  });
+  const token = localStorage.getItem("token");
+
+  // ================= FETCH USER PROFILE =================
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        setLoading(true);
+
+        const res = await axios.get(
+          "http://localhost:4000/api/user/profile",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (res.data.success) {
+          setUserData(res.data.user);
+        } else {
+          console.log(res.data.message);
+        }
+      } catch (error) {
+        console.log("Error:", error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (token) {
+      fetchProfile();
+    } else {
+      setLoading(false);
+    }
+  }, [token]);
+
+  // ================= INPUT CHANGE =================
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setUserData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // ================= ADDRESS CHANGE =================
+  const handleAddress = (e) => {
+    const { name, value } = e.target;
+
+    setUserData((prev) => ({
+      ...prev,
+      address: {
+        ...prev.address,
+        [name]: value,
+      },
+    }));
+  };
+
+  // ================= SAVE PROFILE =================
+  const saveProfile = async () => {
+    try {
+      const res = await axios.put(
+        "http://localhost:4000/api/user/update-profile",
+        userData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (res.data.success) {
+        setUserData(res.data.user);
+        setIsEdit(false);
+      }
+    } catch (error) {
+      console.log("Update error:", error.message);
+    }
+  };
+
+  // ================= LOADING =================
+  if (loading) return <p>Loading...</p>;
+
+  // ================= NO USER =================
+  if (!userData) return <p>No user found</p>;
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
       <div className="w-full max-w-2xl bg-white rounded-xl shadow-lg p-8">
-        {/* Profile Header */}
+
+        {/* PROFILE IMAGE */}
         <div className="flex flex-col items-center border-b pb-6">
           <img
             src={userData.image}
-            alt={userData.name}
+            alt="profile"
             className="w-36 h-36 rounded-full object-cover border-4 border-blue-500"
           />
 
           {isEdit ? (
             <input
               type="text"
-              value={userData.name}
-              onChange={(e) =>
-                setUserData({ ...userData, name: e.target.value })
-              }
-              className="mt-4 border rounded-lg px-3 py-2 text-center"
+              name="name"
+              value={userData.name || ""}
+              onChange={handleChange}
+              className="mt-4 border px-3 py-2 rounded text-center"
             />
           ) : (
-            <h1 className="text-3xl font-bold text-gray-800 mt-4">
-              {userData.name}
-            </h1>
+            <h1 className="text-3xl font-bold mt-4">{userData.name}</h1>
           )}
         </div>
 
-        {/* Profile Details */}
+        {/* DETAILS */}
         <div className="mt-6 space-y-4">
-          {/* Email */}
-          <div className="flex items-center">
-            <span className="font-semibold w-32">Email:</span>
 
-            {isEdit ? (
-              <input
-                type="email"
-                value={userData.email}
-                onChange={(e) =>
-                  setUserData({ ...userData, email: e.target.value })
-                }
-                className="border rounded-lg px-3 py-2 flex-1"
-              />
-            ) : (
-              <span>{userData.email}</span>
-            )}
+          {/* EMAIL */}
+          <div className="flex items-center">
+            <span className="w-32 font-semibold">Email:</span>
+            <span>{userData.email}</span>
           </div>
 
-          {/* Phone */}
+          {/* PHONE */}
           <div className="flex items-center">
-            <span className="font-semibold w-32">Phone:</span>
+            <span className="w-32 font-semibold">Phone:</span>
 
             {isEdit ? (
               <input
                 type="text"
-                value={userData.phone}
-                onChange={(e) =>
-                  setUserData({ ...userData, phone: e.target.value })
-                }
-                className="border rounded-lg px-3 py-2 flex-1"
+                name="phone"
+                value={userData.phone || ""}
+                onChange={handleChange}
+                className="border px-3 py-2 rounded flex-1"
               />
             ) : (
               <span>{userData.phone}</span>
             )}
           </div>
 
-          {/* Gender */}
+          {/* GENDER */}
           <div className="flex items-center">
-            <span className="font-semibold w-32">Gender:</span>
+            <span className="w-32 font-semibold">Gender:</span>
 
             {isEdit ? (
               <select
-                value={userData.gender}
-                onChange={(e) =>
-                  setUserData({ ...userData, gender: e.target.value })
-                }
-                className="border rounded-lg px-3 py-2 flex-1"
+                name="gender"
+                value={userData.gender || ""}
+                onChange={handleChange}
+                className="border px-3 py-2 rounded flex-1"
               >
                 <option>Male</option>
                 <option>Female</option>
@@ -105,74 +166,64 @@ const Profile = () => {
 
           {/* DOB */}
           <div className="flex items-center">
-            <span className="font-semibold w-32">DOB:</span>
+            <span className="w-32 font-semibold">DOB:</span>
 
             {isEdit ? (
               <input
                 type="date"
-                value={userData.dob}
-                onChange={(e) =>
-                  setUserData({ ...userData, dob: e.target.value })
-                }
-                className="border rounded-lg px-3 py-2 flex-1"
+                name="dob"
+                value={userData.dob || ""}
+                onChange={handleChange}
+                className="border px-3 py-2 rounded flex-1"
               />
             ) : (
               <span>{userData.dob}</span>
             )}
           </div>
 
-          {/* Address */}
+          {/* ADDRESS */}
           <div>
             <h3 className="font-semibold text-lg mb-2">Address</h3>
 
             {isEdit ? (
               <div className="space-y-2">
+
                 <input
                   type="text"
-                  value={userData.address.line1}
-                  onChange={(e) =>
-                    setUserData({
-                      ...userData,
-                      address: {
-                        ...userData.address,
-                        line1: e.target.value,
-                      },
-                    })
-                  }
-                  className="w-full border rounded-lg px-3 py-2"
+                  name="line1"
+                  value={userData.address?.line1 || ""}
+                  onChange={handleAddress}
+                  className="w-full border px-3 py-2 rounded"
                   placeholder="Address Line 1"
                 />
 
                 <input
                   type="text"
-                  value={userData.address.line2}
-                  onChange={(e) =>
-                    setUserData({
-                      ...userData,
-                      address: {
-                        ...userData.address,
-                        line2: e.target.value,
-                      },
-                    })
-                  }
-                  className="w-full border rounded-lg px-3 py-2"
+                  name="line2"
+                  value={userData.address?.line2 || ""}
+                  onChange={handleAddress}
+                  className="w-full border px-3 py-2 rounded"
                   placeholder="Address Line 2"
                 />
+
               </div>
             ) : (
-              <div className="bg-gray-50 p-4 rounded-lg border">
-                <p>{userData.address.line1}</p>
-                <p>{userData.address.line2}</p>
+              <div className="bg-gray-50 p-4 rounded border">
+                <p>{userData.address?.line1}</p>
+                <p>{userData.address?.line2}</p>
               </div>
             )}
           </div>
         </div>
 
-        {/* Button */}
+        {/* BUTTON */}
         <div className="mt-8 flex justify-end">
           <button
-            onClick={() => setIsEdit(!isEdit)}
-            className={`px-6 py-2 rounded-lg text-white transition ${
+            onClick={() => {
+              if (isEdit) saveProfile();
+              else setIsEdit(true);
+            }}
+            className={`px-6 py-2 rounded text-white ${
               isEdit
                 ? "bg-green-600 hover:bg-green-700"
                 : "bg-blue-600 hover:bg-blue-700"
@@ -181,6 +232,7 @@ const Profile = () => {
             {isEdit ? "Save Profile" : "Edit Profile"}
           </button>
         </div>
+
       </div>
     </div>
   );

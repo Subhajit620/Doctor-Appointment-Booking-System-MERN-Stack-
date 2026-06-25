@@ -1,294 +1,314 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { assets } from '../assets/assets_frontend/assets'
 import { NavLink, useNavigate } from 'react-router-dom'
+import axios from "axios"
 
 function Navbar() {
 
     const navigate = useNavigate()
 
     const [showMenu, setShowMenu] = useState(false)
-    const [token, setToken] = useState(true)
+
+    const [token, setToken] = useState(localStorage.getItem("token") || "")
+    const [userData, setUserData] = useState(null)
+
+
+
+    // ================= GET PROFILE =================
+
+    const fetchProfile = async () => {
+
+        const storedToken = localStorage.getItem("token")
+
+
+        if (!storedToken) {
+
+            setUserData(null)
+            setToken("")
+
+            return
+
+        }
+
+
+        try {
+
+            const { data } = await axios.get(
+                "http://localhost:4000/api/user/profile",
+                {
+                    headers:{
+                        Authorization:`Bearer ${storedToken}`
+                    }
+                }
+            )
+
+
+            if(data.success){
+
+                setUserData(data.user)
+                setToken(storedToken)
+
+            }else{
+
+                setUserData(null)
+                setToken("")
+
+            }
+
+
+        }catch(error){
+
+            console.log(error)
+
+            setUserData(null)
+            setToken("")
+
+        }
+
+    }
+
+
+
+    useEffect(()=>{
+
+        fetchProfile()
+
+
+        // listen after login
+
+        window.addEventListener(
+            "login",
+            fetchProfile
+        )
+
+
+        return ()=>{
+
+            window.removeEventListener(
+                "login",
+                fetchProfile
+            )
+
+        }
+
+
+    },[])
+
+
+
+
+    // ================= LOGOUT =================
+
+    const logout = ()=>{
+
+
+        localStorage.removeItem("token")
+
+        setToken("")
+
+        setUserData(null)
+
+        navigate("/login")
+
+
+    }
+
+
+
 
     return (
+
         <>
-            {/* Overlay */}
-            {showMenu && (
-                <div
-                    onClick={() => setShowMenu(false)}
-                    className='fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden'
-                />
-            )}
 
-            <div className='flex items-center justify-between py-4 mb-5 border-b border-gray-200'>
 
-                {/* Logo */}
-                <img
-                    onClick={() => navigate('/')}
-                    className='w-32 sm:w-40 md:w-44 cursor-pointer'
-                    src={assets.logo}
-                    alt='logo'
-                />
+        {showMenu && (
 
-                {/* Desktop Navigation */}
-                <ul className='hidden md:flex items-center gap-8 font-medium'>
+            <div
 
-                    <NavLink
-                        to='/'
-                        className={({ isActive }) =>
-                            isActive
-                                ? 'text-blue-600'
-                                : 'text-gray-700 hover:text-blue-600 transition'
-                        }
-                    >
-                        HOME
-                    </NavLink>
+            onClick={()=>setShowMenu(false)}
 
-                    <NavLink
-                        to='/doctors'
-                        className={({ isActive }) =>
-                            isActive
-                                ? 'text-blue-600'
-                                : 'text-gray-700 hover:text-blue-600 transition'
-                        }
-                    >
-                        ALL DOCTORS
-                    </NavLink>
+            className='fixed inset-0 bg-black/40 z-40 md:hidden'
 
-                    <NavLink
-                        to='/about'
-                        className={({ isActive }) =>
-                            isActive
-                                ? 'text-blue-600'
-                                : 'text-gray-700 hover:text-blue-600 transition'
-                        }
-                    >
-                        ABOUT
-                    </NavLink>
+            />
 
-                    <NavLink
-                        to='/contact'
-                        className={({ isActive }) =>
-                            isActive
-                                ? 'text-blue-600'
-                                : 'text-gray-700 hover:text-blue-600 transition'
-                        }
-                    >
-                        CONTACT
-                    </NavLink>
+        )}
 
-                </ul>
 
-                {/* Right Section */}
-                <div className='flex items-center gap-4'>
 
-                    {token ? (
+        <div className='flex items-center justify-between py-4 mb-5 border-b'>
 
-                        <div className='relative group hidden md:flex items-center gap-2 cursor-pointer'>
 
-                            <img
-                                className='w-8 rounded-full'
-                                src={assets.profile_pic}
-                                alt=''
-                            />
 
-                            <img
-                                className='w-2.5'
-                                src={assets.dropdown_icon}
-                                alt=''
-                            />
+            {/* LOGO */}
 
-                            <div className='absolute top-0 right-0 pt-14 hidden group-hover:block z-20'>
-                                <div className='min-w-48 bg-white shadow-lg rounded-xl flex flex-col gap-3 p-4 text-gray-600'>
+            <img
 
-                                    <p
-                                        onClick={() => navigate('/profile')}
-                                        className='cursor-pointer hover:text-black'
-                                    >
-                                        My Profile
-                                    </p>
+            onClick={()=>navigate('/')}
 
-                                    <p
-                                        onClick={() => navigate('/MyAppoinment')}
-                                        className='cursor-pointer hover:text-black'
-                                    >
-                                        My Appointments
-                                    </p>
+            className='w-40 cursor-pointer'
 
-                                    <p
-                                        onClick={() => setToken(false)}
-                                        className='cursor-pointer hover:text-red-500'
-                                    >
-                                        Logout
-                                    </p>
+            src={assets.logo}
 
-                                </div>
-                            </div>
+            alt=""
 
-                        </div>
+            />
 
-                    ) : (
 
-                        <button
-                            onClick={() => navigate('/login')}
-                            className='hidden md:block bg-blue-600 hover:bg-blue-700 text-white px-6 lg:px-8 py-3 rounded-full transition'
-                        >
-                            Create Account
-                        </button>
 
-                    )}
 
-                    {/* Mobile Menu Icon */}
+            {/* MENU */}
+
+            <ul className='hidden md:flex gap-8'>
+
+                <NavLink to="/">HOME</NavLink>
+
+                <NavLink to="/doctors">ALL DOCTORS</NavLink>
+
+                <NavLink to="/about">ABOUT</NavLink>
+
+                <NavLink to="/contact">CONTACT</NavLink>
+
+
+            </ul>
+
+
+
+
+            {/* RIGHT SIDE */}
+
+
+            <div className='flex items-center gap-4'>
+
+
+            {
+
+            token && userData ? (
+
+
+                <div className='relative group hidden md:flex items-center gap-2 cursor-pointer'>
+
+
                     <img
-                        onClick={() => setShowMenu(true)}
-                        className='w-6 cursor-pointer md:hidden'
-                        src={assets.menu_icon}
-                        alt=''
+
+                    className='w-8 h-8 rounded-full object-cover'
+
+                    src={userData.image || assets.profile_pic}
+
+                    alt=""
+
                     />
 
-                </div>
 
-                {/* Mobile Menu */}
-                <div
-                    className={`fixed top-0 right-0 h-screen w-full max-w-sm bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out md:hidden ${
-                        showMenu ? 'translate-x-0' : 'translate-x-full'
-                    }`}
-                >
 
-                    {/* Header */}
-                    <div className='flex items-center justify-between p-5 border-b'>
+                    <img
 
-                        <img
-                            className='w-32'
-                            src={assets.logo}
-                            alt=''
-                        />
+                    className='w-2.5'
 
-                        <img
-                            onClick={() => setShowMenu(false)}
-                            className='w-5 cursor-pointer'
-                            src={assets.cross_icon}
-                            alt=''
-                        />
+                    src={assets.dropdown_icon}
 
-                    </div>
+                    alt=""
 
-                    {/* Mobile Links */}
-                    <div className='flex flex-col p-5 gap-2'>
+                    />
 
-                        <NavLink
-                            onClick={() => setShowMenu(false)}
-                            to='/'
-                            className={({ isActive }) =>
-                                `px-4 py-3 rounded-xl font-medium transition ${
-                                    isActive
-                                        ? 'bg-blue-600 text-white'
-                                        : 'hover:bg-gray-100 text-gray-700'
-                                }`
-                            }
-                        >
-                            Home
-                        </NavLink>
 
-                        <NavLink
-                            onClick={() => setShowMenu(false)}
-                            to='/doctors'
-                            className={({ isActive }) =>
-                                `px-4 py-3 rounded-xl font-medium transition ${
-                                    isActive
-                                        ? 'bg-blue-600 text-white'
-                                        : 'hover:bg-gray-100 text-gray-700'
-                                }`
-                            }
-                        >
-                            All Doctors
-                        </NavLink>
 
-                        <NavLink
-                            onClick={() => setShowMenu(false)}
-                            to='/about'
-                            className={({ isActive }) =>
-                                `px-4 py-3 rounded-xl font-medium transition ${
-                                    isActive
-                                        ? 'bg-blue-600 text-white'
-                                        : 'hover:bg-gray-100 text-gray-700'
-                                }`
-                            }
-                        >
-                            About
-                        </NavLink>
 
-                        <NavLink
-                            onClick={() => setShowMenu(false)}
-                            to='/contact'
-                            className={({ isActive }) =>
-                                `px-4 py-3 rounded-xl font-medium transition ${
-                                    isActive
-                                        ? 'bg-blue-600 text-white'
-                                        : 'hover:bg-gray-100 text-gray-700'
-                                }`
-                            }
-                        >
-                            Contact
-                        </NavLink>
+                    <div className='absolute top-8 right-0 pt-5 hidden group-hover:block z-20'>
 
-                        {/* Mobile Account Actions */}
-                        <div className='border-t mt-4 pt-4'>
 
-                            {token ? (
-                                <div className='flex flex-col gap-2'>
+                        <div className='bg-white shadow-lg rounded-xl p-4 w-48 flex flex-col gap-3'>
 
-                                    <button
-                                        onClick={() => {
-                                            navigate('/profile')
-                                            setShowMenu(false)
-                                        }}
-                                        className='text-left px-4 py-3 rounded-xl hover:bg-gray-100'
-                                    >
-                                        My Profile
-                                    </button>
 
-                                    <button
-                                        onClick={() => {
-                                            navigate('/MyAppoinment')
-                                            setShowMenu(false)
-                                        }}
-                                        className='text-left px-4 py-3 rounded-xl hover:bg-gray-100'
-                                    >
-                                        My Appointments
-                                    </button>
+                            <p onClick={()=>navigate("/profile")}>
 
-                                    <button
-                                        onClick={() => {
-                                            setToken(false)
-                                            setShowMenu(false)
-                                        }}
-                                        className='text-left px-4 py-3 rounded-xl text-red-500 hover:bg-red-50'
-                                    >
-                                        Logout
-                                    </button>
+                                My Profile
 
-                                </div>
-                            ) : (
-                                <button
-                                    onClick={() => {
-                                        navigate('/login')
-                                        setShowMenu(false)
-                                    }}
-                                    className='w-full bg-blue-600 text-white py-3 rounded-xl'
-                                >
-                                    Create Account
-                                </button>
-                            )}
+                            </p>
+
+
+
+                            <p onClick={()=>navigate("/MyAppoinment")}>
+
+                                My Appointments
+
+                            </p>
+
+
+
+                            <p
+
+                            onClick={logout}
+
+                            className="text-red-500"
+
+                            >
+
+                                Logout
+
+                            </p>
+
+
 
                         </div>
 
+
                     </div>
+
+
 
                 </div>
 
+
+
+            ) : (
+
+
+                <button
+
+                onClick={()=>navigate("/login")}
+
+                className='bg-blue-600 text-white px-6 py-3 rounded-full'
+
+                >
+
+                    Create Account
+
+
+                </button>
+
+
+            )
+
+            }
+
+
+
+
+
+            <img
+
+            onClick={()=>setShowMenu(true)}
+
+            className='w-6 md:hidden cursor-pointer'
+
+            src={assets.menu_icon}
+
+            alt=""
+
+            />
+
+
             </div>
+
+
+
+        </div>
+
+
         </>
+
     )
 }
+
 
 export default Navbar

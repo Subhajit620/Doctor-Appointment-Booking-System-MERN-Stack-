@@ -6,16 +6,26 @@ import {
   toggleDoctorAvailability
 } from "../controllers/admincontroller.js";
 
-import upload from "../middlewares/multer.js";
+import { upload } from "../middlewares/multer.js";
 import authAdmin from "../middlewares/authadmin.js";
 
 const adminRouter = express.Router();
 
-adminRouter.post("/add-doctor", authAdmin, upload.single("image"), addDoctor);
+adminRouter.post(
+  "/add-doctor",
+  authAdmin,
+  upload.single("image"),
+  addDoctor
+);
+
 adminRouter.post("/login", loginAdmin);
+
 adminRouter.get("/all-doctors", authAdmin, allDoctors);
 
-// ✅ ADD THIS ROUTE
-adminRouter.put("/toggle-availability/:id", authAdmin, toggleDoctorAvailability);
+adminRouter.put(
+  "/toggle-availability/:id",
+  authAdmin,
+  toggleDoctorAvailability
+);
 
 export default adminRouter;
