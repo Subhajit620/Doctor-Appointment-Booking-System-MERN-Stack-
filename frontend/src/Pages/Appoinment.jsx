@@ -451,58 +451,78 @@ while (currentDate < endTime) {
         <p>Booking Slots</p>
 
 
+<div className='flex gap-3 items-center w-full overflow-x-scroll mt-4'>
 
+{
+  docSlots.length > 0 &&
 
-        <div className='flex gap-3 items-center w-full overflow-x-scroll mt-4'>
+  docSlots.map((item, index) => {
 
+    const allSlotsBooked = item.every(
+      slot => slot.booked
+    )
 
-          {
+    return (
 
-            docSlots.length > 0 &&
+      <div
 
-            docSlots.map((item, index) => (
+        key={index}
 
+        onClick={() => {
 
-              <div
+          if (!allSlotsBooked) {
 
-                onClick={() => setSlotIndex(index)}
-
-                className={`text-center py-6 min-w-16 rounded-full cursor-pointer ${slotIndex === index
-                    ? 'bg-blue-600 text-white'
-                    : 'border border-gray-200'
-                  }`}
-
-                key={index}
-
-
-              >
-
-
-                <p>
-
-                  {item[0] && dayOfWeek[item[0].datetime.getDay()]}
-
-                </p>
-
-
-                <p>
-
-                  {item[0] && item[0].datetime.getDate()}
-
-                </p>
-
-
-
-              </div>
-
-
-            ))
+            setSlotIndex(index)
 
           }
 
+        }}
 
-        </div>
+        className={`
+          text-center py-6 min-w-16 rounded-full
 
+          ${
+            allSlotsBooked
+
+            ?
+            'bg-gray-300 text-gray-500 cursor-not-allowed'
+
+            :
+
+            slotIndex === index
+
+            ?
+            'bg-blue-600 text-white cursor-pointer'
+
+            :
+
+            'border border-gray-200 cursor-pointer'
+
+          }
+
+        `}
+
+      >
+
+        <p>
+          {item[0] && dayOfWeek[item[0].datetime.getDay()]}
+        </p>
+
+
+        <p>
+          {item[0] && item[0].datetime.getDate()}
+        </p>
+
+
+      </div>
+
+    )
+
+  })
+
+}
+
+</div>
 
 
 
@@ -516,34 +536,27 @@ while (currentDate < endTime) {
 
             docSlots.length > 0 &&
 docSlots[slotIndex].map((item, index) => (
-
 <p
 
 key={index}
 
 onClick={() => {
 
-  if(item.booked){
-
-    toast.warn("This slot is already booked")
-
-    return
-
-  }
+  if(item.booked) return;
 
 
-  setSlotTime(item.time)
+  setSlotTime(item.time);
 
 }}
 
-className={`text-sm font-light flex-shrink-0 px-5 py-2 rounded-full cursor-pointer
+className={`text-sm font-light flex-shrink-0 px-5 py-2 rounded-full
 
 ${
 item.booked
 
 ?
 
-'bg-gray-300 text-gray-500 cursor-not-allowed line-through'
+'bg-gray-300 text-gray-400 cursor-not-allowed line-through opacity-60'
 
 :
 
@@ -551,11 +564,11 @@ item.time === slotTime
 
 ?
 
-'bg-blue-600 text-white'
+'bg-blue-600 text-white cursor-pointer'
 
 :
 
-'text-gray-400 border border-gray-300'
+'text-gray-400 border border-gray-300 cursor-pointer'
 
 }
 

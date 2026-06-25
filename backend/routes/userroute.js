@@ -6,8 +6,10 @@ import {
   getProfile,
   updateProfile,
   bookAppointment,
-  listAppointment
+  listAppointment,
+  cancelAppointment
 } from "../controllers/usercontroller.js";
+// import { useReducer } from "react";
 
 const router = express.Router();
 
@@ -19,6 +21,7 @@ router.post('/book-appointment',authUser,bookAppointment)
 router.get("/profile", authUser, getProfile);
 router.put("/update-profile", authUser, updateProfile);
 router.get("/appointments", authUser, listAppointment);
+router.post('/cancel-appointment',authUser,cancelAppointment)
 router.get("/test", (req,res)=>{
     res.json({
         success:true,

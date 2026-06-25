@@ -55,7 +55,47 @@ const {data} = await axios.get(
 
 };
 
+//api to cancel appointments
+const cancelAppointment = async (appointmentId)=>{
 
+  try{
+
+    const {data}=await axios.post(
+
+      backendUrl+"/api/user/cancel-appointment",
+
+      {
+        appointmentId
+      },
+
+      {
+        headers:{
+          Authorization:`Bearer ${token}`
+        }
+      }
+
+    );
+
+
+    if(data.success){
+
+      toast.success(data.message);
+      getUserAppointments();
+
+    }else{
+
+      toast.error(data.message);
+
+    }
+
+
+  }catch(error){
+
+    console.log(error);
+
+  }
+
+}
   useEffect(()=>{
 
     if(token){
@@ -271,23 +311,19 @@ const {data} = await axios.get(
 
 
 
-
-                  <button
-
-                  className="
-                  border
-                  border-red-500
-                  text-red-500
-                  px-5
-                  py-2
-                  rounded-lg
-                  "
-
-                  >
-
-                    Cancel
-
-                  </button>
+<button
+onClick={()=>cancelAppointment(item._id)}
+className="
+border
+border-red-500
+text-red-500
+px-5
+py-2
+rounded-lg
+"
+>
+Cancel
+</button>
 
 
 

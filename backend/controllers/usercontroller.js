@@ -556,3 +556,65 @@ export const listAppointment = async(req,res)=>{
   }
 
 }
+
+//api to cancel appointments
+export const cancelAppointment = async (req, res) => {
+  try {
+    const { appointmentId } = req.body;
+
+    const appointment = await appointmentModel.findById(appointmentId);
+
+    if (!appointment) {
+      return res.json({
+        success: false,
+        message: "Appointment not found",
+      });
+    }
+
+    const { docId, slotDate, slotTime } = appointment;
+
+    // 1. Get doctor
+    const doctor = await doctorModel.findById(docId);
+
+    if (!doctor) {
+      return res.json({
+        success: false,
+        message: "Doctor not found",
+      });
+    }
+
+    // 2. Remove slot from slots_booked
+    let slots_booked = doctor.slots_booked || {};
+
+    if (slots_booked[slotDate]) {
+      slots_booked[slotDate] = slots_booked[slotDate].filter(
+        (time) => time !== slotTime
+      );
+
+      // if no slots left for that date, remove the date key
+      if (slots_booked[slotDate].length === 0) {
+        delete slots_booked[slotDate];
+      }
+    }
+
+    // 3. Update doctor
+    await doctorModel.findByIdAndUpdate(docId, {
+      slots_booked,
+    });
+
+    // 4. Delete appointment
+    await appointmentModel.findByIdAndDelete(appointmentId);
+
+    res.json({
+      success: true,
+      message: "Appointment cancelled and slot released",
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
