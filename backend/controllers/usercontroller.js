@@ -4,7 +4,7 @@ import userModel from "../models/usermodel.js";
 import jwt from "jsonwebtoken";
 import doctorModel from "../models/doctorModel.js";
 import appointmentModel from "../models/appointmentModel.js";
-
+import razorpay from 'razorpay';
 
 // ================= REGISTER =================
 
@@ -18,8 +18,8 @@ export const registerUser = async (req, res) => {
     if (!name || !email || !password || !phone || !gender || !dob || !address) {
 
       return res.json({
-        success:false,
-        message:"Fill all fields"
+        success: false,
+        message: "Fill all fields"
       })
 
     }
@@ -28,27 +28,27 @@ export const registerUser = async (req, res) => {
     if (!validator.isEmail(email)) {
 
       return res.json({
-        success:false,
-        message:"Invalid email"
+        success: false,
+        message: "Invalid email"
       })
 
     }
 
 
-    const exist = await userModel.findOne({email})
+    const exist = await userModel.findOne({ email })
 
 
-    if(exist){
+    if (exist) {
 
       return res.json({
-        success:false,
-        message:"User exists"
+        success: false,
+        message: "User exists"
       })
 
     }
 
 
-    const hashed = await bcrypt.hash(password,10)
+    const hashed = await bcrypt.hash(password, 10)
 
 
 
@@ -56,7 +56,7 @@ export const registerUser = async (req, res) => {
 
       name,
       email,
-      password:hashed,
+      password: hashed,
       phone,
       gender,
       dob,
@@ -68,11 +68,11 @@ export const registerUser = async (req, res) => {
 
     const token = jwt.sign(
 
-      {id:user._id},
+      { id: user._id },
 
       process.env.JWT_SECRET,
 
-      {expiresIn:"7d"}
+      { expiresIn: "7d" }
 
     )
 
@@ -80,7 +80,7 @@ export const registerUser = async (req, res) => {
 
     res.json({
 
-      success:true,
+      success: true,
 
       token
 
@@ -88,13 +88,13 @@ export const registerUser = async (req, res) => {
 
 
 
-  } catch(error){
+  } catch (error) {
 
     res.json({
 
-      success:false,
+      success: false,
 
-      message:error.message
+      message: error.message
 
     })
 
@@ -109,85 +109,85 @@ export const registerUser = async (req, res) => {
 // ================= LOGIN =================
 
 
-export const loginuser = async(req,res)=>{
+export const loginuser = async (req, res) => {
 
 
-try{
+  try {
 
 
-const {email,password}=req.body
+    const { email, password } = req.body
 
 
-const user = await userModel.findOne({email})
+    const user = await userModel.findOne({ email })
 
 
-if(!user){
+    if (!user) {
 
-return res.json({
+      return res.json({
 
-success:false,
+        success: false,
 
-message:"User not found"
+        message: "User not found"
 
-})
+      })
 
-}
-
-
-
-const match = await bcrypt.compare(
-password,
-user.password
-)
-
-
-if(!match){
-
-return res.json({
-
-success:false,
-
-message:"Invalid password"
-
-})
-
-}
+    }
 
 
 
-const token = jwt.sign(
-
-{id:user._id},
-
-process.env.JWT_SECRET,
-
-{expiresIn:"7d"}
-
-)
+    const match = await bcrypt.compare(
+      password,
+      user.password
+    )
 
 
+    if (!match) {
 
-res.json({
+      return res.json({
 
-success:true,
+        success: false,
 
-token
+        message: "Invalid password"
 
-})
+      })
+
+    }
 
 
 
-}catch(error){
+    const token = jwt.sign(
 
-res.json({
+      { id: user._id },
 
-success:false,
+      process.env.JWT_SECRET,
 
-message:error.message
+      { expiresIn: "7d" }
 
-})
+    )
 
-}
+
+
+    res.json({
+
+      success: true,
+
+      token
+
+    })
+
+
+
+  } catch (error) {
+
+    res.json({
+
+      success: false,
+
+      message: error.message
+
+    })
+
+  }
 
 
 }
@@ -200,49 +200,49 @@ message:error.message
 // ================= PROFILE =================
 
 
-export const getProfile = async(req,res)=>{
+export const getProfile = async (req, res) => {
 
-try{
-
-
-const user = await userModel
-.findById(req.userId)
-.select("-password")
+  try {
 
 
-if(!user){
-
-return res.json({
-
-success:false,
-
-message:"User not found"
-
-})
-
-}
+    const user = await userModel
+      .findById(req.userId)
+      .select("-password")
 
 
-res.json({
+    if (!user) {
 
-success:true,
+      return res.json({
 
-user
+        success: false,
 
-})
+        message: "User not found"
+
+      })
+
+    }
 
 
-}catch(error){
+    res.json({
 
-res.json({
+      success: true,
 
-success:false,
+      user
 
-message:error.message
+    })
 
-})
 
-}
+  } catch (error) {
+
+    res.json({
+
+      success: false,
+
+      message: error.message
+
+    })
+
+  }
 
 
 }
@@ -256,46 +256,46 @@ message:error.message
 // ================= UPDATE PROFILE =================
 
 
-export const updateProfile = async(req,res)=>{
+export const updateProfile = async (req, res) => {
 
 
-try{
+  try {
 
 
-const user = await userModel.findByIdAndUpdate(
+    const user = await userModel.findByIdAndUpdate(
 
-req.userId,
+      req.userId,
 
-req.body,
+      req.body,
 
-{new:true}
+      { new: true }
 
-).select("-password")
-
-
-
-res.json({
-
-success:true,
-
-user
-
-})
+    ).select("-password")
 
 
-}catch(error){
+
+    res.json({
+
+      success: true,
+
+      user
+
+    })
 
 
-res.json({
-
-success:false,
-
-message:error.message
-
-})
+  } catch (error) {
 
 
-}
+    res.json({
+
+      success: false,
+
+      message: error.message
+
+    })
+
+
+  }
 
 }
 
@@ -310,216 +310,216 @@ message:error.message
 // ================= BOOK APPOINTMENT =================
 
 
-export const bookAppointment = async(req,res)=>{
+export const bookAppointment = async (req, res) => {
 
 
-try{
+  try {
 
 
-const {
+    const {
 
-docId,
+      docId,
 
-slotDate,
+      slotDate,
 
-slotTime
+      slotTime
 
-}=req.body
+    } = req.body
 
 
 
-// logged user id from token
+    // logged user id from token
 
-const userId = req.userId
+    const userId = req.userId
 
 
 
 
-const docData = await doctorModel
-.findById(docId)
-.select("-password")
+    const docData = await doctorModel
+      .findById(docId)
+      .select("-password")
 
 
 
-if(!docData){
+    if (!docData) {
 
-return res.json({
+      return res.json({
 
-success:false,
+        success: false,
 
-message:"Doctor not found"
+        message: "Doctor not found"
 
-})
+      })
 
-}
+    }
 
 
 
 
-if(!docData.available){
+    if (!docData.available) {
 
-return res.json({
+      return res.json({
 
-success:false,
+        success: false,
 
-message:"Doctor not available"
+        message: "Doctor not available"
 
-})
+      })
 
-}
+    }
 
 
 
 
 
-let slots_booked = docData.slots_booked
+    let slots_booked = docData.slots_booked
 
 
 
-if(slots_booked[slotDate]){
+    if (slots_booked[slotDate]) {
 
 
-if(slots_booked[slotDate].includes(slotTime)){
+      if (slots_booked[slotDate].includes(slotTime)) {
 
 
-return res.json({
+        return res.json({
 
-success:false,
+          success: false,
 
-message:"Slot not available"
+          message: "Slot not available"
 
-})
+        })
 
 
-}
+      }
 
-else{
+      else {
 
 
-slots_booked[slotDate].push(slotTime)
+        slots_booked[slotDate].push(slotTime)
 
 
-}
+      }
 
 
-}
+    }
 
-else{
+    else {
 
 
-slots_booked[slotDate]=[]
+      slots_booked[slotDate] = []
 
-slots_booked[slotDate].push(slotTime)
+      slots_booked[slotDate].push(slotTime)
 
 
-}
+    }
 
 
 
 
 
-const userData = await userModel
-.findById(userId)
-.select("-password")
+    const userData = await userModel
+      .findById(userId)
+      .select("-password")
 
 
 
 
 
-delete docData.slots_booked
+    delete docData.slots_booked
 
 
 
 
 
-const appointmentData={
+    const appointmentData = {
 
 
-userId,
+      userId,
 
-docId,
+      docId,
 
-userData,
+      userData,
 
-docData,
+      docData,
 
-amount:docData.fees,
+      amount: docData.fees,
 
-slotDate,
+      slotDate,
 
-slotTime,
+      slotTime,
 
-date:Date.now()
+      date: Date.now()
 
 
-}
+    }
 
 
 
 
 
-const newAppointment = new appointmentModel(
-appointmentData
-)
+    const newAppointment = new appointmentModel(
+      appointmentData
+    )
 
 
 
-await newAppointment.save()
+    await newAppointment.save()
 
 
 
 
 
-await doctorModel.findByIdAndUpdate(
+    await doctorModel.findByIdAndUpdate(
 
-docId,
+      docId,
 
-{
+      {
 
-slots_booked
+        slots_booked
 
-}
+      }
 
-)
+    )
 
 
 
 
 
-res.json({
+    res.json({
 
-success:true,
+      success: true,
 
-message:"Appointment Booked"
+      message: "Appointment Booked"
 
-})
+    })
 
 
 
 
 
-}catch(error){
+  } catch (error) {
 
 
-console.log(error)
+    console.log(error)
 
 
-res.json({
+    res.json({
 
-success:false,
+      success: false,
 
-message:error.message
+      message: error.message
 
-})
+    })
 
 
-}
+  }
 
 
 }
 
 // api to get user appointments
-export const listAppointment = async(req,res)=>{
+export const listAppointment = async (req, res) => {
 
   try {
 
@@ -533,23 +533,23 @@ export const listAppointment = async(req,res)=>{
 
     res.json({
 
-      success:true,
+      success: true,
 
       appointments
 
     });
 
 
-  } catch(error){
+  } catch (error) {
 
     console.log(error);
 
 
     res.json({
 
-      success:false,
+      success: false,
 
-      message:error.message
+      message: error.message
 
     });
 
@@ -618,3 +618,52 @@ export const cancelAppointment = async (req, res) => {
     });
   }
 };
+
+
+const razorpayInstance = new razorpay({
+  key_id: 'process.env.RAZORPAY_KEY_ID',
+  key_secret: 'process.env.RAZORPAY_KEY_SECRET'
+})
+//api to make payment to appointment using razorpay
+
+export const paymentRazorpay = async (req, res) => {
+
+  try {
+    const { appointmentId } = req.body
+    const appointmentData = await appointmentModel.findById(appointmentId)
+    if (!appointmentData || appointmentData.cancelled) {
+      return res.json({ success: false, message: "Appointment Cancled or not found" })
+    }
+
+    // creating options for razorpay for razorpay payment
+    const options = {
+      amount: appointmentData.amount * 100,
+      currency: process.env.CURRENCY,
+      receipt: appointmentId,
+
+    }
+    //creation of an order
+    const order = await razorpayInstance.orders.create(options)
+    res.json({ success: true, order })
+
+
+  } catch (error) {
+    console.log(error)
+    res.json({ success: false, message: error.message })
+
+
+  }
+
+}
+
+//api to verify payment of rezerpay
+
+export const verifyRazorpay=async(req,res)=>{
+  try {
+    const {razorpay_order_id}=req.body
+    const orderInfo=await razorpayInstance.orders.fetch(razorpay_order_id)
+    console.log(orderInfo)
+  } catch (error) {
+    
+  }
+}

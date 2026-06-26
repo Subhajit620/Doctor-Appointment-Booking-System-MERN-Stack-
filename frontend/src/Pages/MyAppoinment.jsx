@@ -55,6 +55,111 @@ const {data} = await axios.get(
 
 };
 
+const initPay = (order)=>{
+
+  console.log("Opening Razorpay", order);
+
+
+  const options = {
+
+    key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+
+    amount: order.amount,
+
+    currency: order.currency,
+
+    name:"Doctor Appointment",
+
+    description:"Appointment Payment",
+
+    order_id:order.id,
+
+
+    handler:function(response){
+
+      console.log("Payment Success", response);
+
+    },
+
+
+    theme:{
+      color:"#2563eb"
+    }
+
+  };
+
+
+  const rzp = new window.Razorpay(options);
+
+  rzp.open();
+
+};
+
+const appointmentRazorpay = async (appointmentId)=>{
+
+
+  console.log("Appointment ID:",appointmentId);
+
+
+  try {
+
+
+    const {data}=await axios.post(
+
+      backendUrl + "/api/user/payment-razorpay",
+
+      {
+        appointmentId
+      },
+
+
+      {
+
+        headers:{
+          Authorization:`Bearer ${token}`
+        }
+
+      }
+
+    );
+
+
+    console.log("Payment API response:",data);
+
+
+
+  if (data.success){
+
+  initPay(data.order);
+
+}
+else{
+
+  toast.error(data.message || "Payment order creation failed");
+
+}
+    
+
+
+
+  } catch(error){
+
+
+    console.log(
+      "Payment error:",
+      error.response?.data || error.message
+    );
+
+
+    toast.error("Payment failed");
+
+
+  }
+
+
+};
+
+
 //api to cancel appointments
 const cancelAppointment = async (appointmentId)=>{
 
@@ -294,7 +399,11 @@ const cancelAppointment = async (appointmentId)=>{
 
 
                   <button
+                  
+onClick={()=>{
 
+   console.log("Pay clicked", item._id);
+  appointmentRazorpay(item._id)}}
                   className="
                   bg-blue-600
                   text-white

@@ -7,7 +7,9 @@ import {
   updateProfile,
   bookAppointment,
   listAppointment,
-  cancelAppointment
+  cancelAppointment,
+  paymentRazorpay,
+  verifyRazorpay
 } from "../controllers/usercontroller.js";
 // import { useReducer } from "react";
 
@@ -22,6 +24,8 @@ router.get("/profile", authUser, getProfile);
 router.put("/update-profile", authUser, updateProfile);
 router.get("/appointments", authUser, listAppointment);
 router.post('/cancel-appointment',authUser,cancelAppointment)
+router.post('/payment-razorpay',authUser,paymentRazorpay)
+router.post('/verifyRazorpay',authUser,verifyRazorpay)
 router.get("/test", (req,res)=>{
     res.json({
         success:true,
